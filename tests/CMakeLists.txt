@@ -7,11 +7,9 @@ set(UNIT_TESTS
     test_discrete_location
     test_hybrid_space
     test_hybrid_constraints
-    test_hybrid_graphics_configuration
     test_hybrid_box_set
     test_hybrid_header_boundaries
     test_hybrid_validated_constrained_image_header
-    test_hybrid_drawing_adapters
 )
 foreach(TEST IN LISTS UNIT_TESTS)
     add_executable(${TEST} ${TEST}.cpp)
@@ -21,5 +19,4 @@ foreach(TEST IN LISTS UNIT_TESTS)
 endforeach()
 add_custom_target(tests)
 add_dependencies(tests ${UNIT_TESTS})
-# test_hybrid_graphics.cpp is deliberately not registered: it writes graphics
-# files but has no automatic behavioral assertions.
+# Rendering tests moved to Evolution together with HybridFigure.
