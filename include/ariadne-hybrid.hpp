@@ -30,7 +30,6 @@
 #define ARIADNE_ARIADNE_HYBRID_HPP
 
 #include "hybrid/discrete_location.hpp"
-#include "hybrid/hybrid_auxiliary_mapping.hpp"
 #include "hybrid/hybrid_bounded_constraint_set.hpp"
 #include "hybrid/hybrid_constraint_set.hpp"
 #include "hybrid/hybrid_expression_set.hpp"

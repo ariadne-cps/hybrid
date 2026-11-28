@@ -29,7 +29,6 @@
 #ifndef ARIADNE_HYBRID_GRAPHICS_INTERFACE_HPP
 #define ARIADNE_HYBRID_GRAPHICS_INTERFACE_HPP
 
-#include "drawing/labelled_graphics_interface.hpp"
 #include "hybrid/hybrid_drawable_interface.hpp"
 
 namespace Ariadne {
