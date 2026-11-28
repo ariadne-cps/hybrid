@@ -38,6 +38,7 @@
 #include "hybrid/hybrid_set.hpp"
 #include "hybrid/hybrid_set_interface.hpp"
 #include "hybrid/hybrid_space.hpp"
+#include "hybrid/hybrid_variable_boxes.hpp"
 #include "hybrid/hybrid_validated_constrained_image_set.hpp"
 #include "hybrid/value.hpp"
 
