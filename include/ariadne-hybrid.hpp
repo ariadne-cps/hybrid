@@ -33,7 +33,6 @@
 #include "hybrid/hybrid_bounded_constraint_set.hpp"
 #include "hybrid/hybrid_constraint_set.hpp"
 #include "hybrid/hybrid_expression_set.hpp"
-#include "hybrid/hybrid_graphics.hpp"
 #include "hybrid/hybrid_graphics_interface.hpp"
 #include "hybrid/hybrid_set.decl.hpp"
 #include "hybrid/hybrid_set.hpp"
