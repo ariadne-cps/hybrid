@@ -13,6 +13,9 @@ if(Python3_FOUND)
     if(NOT TARGET pyariadne-drawing)
         message(FATAL_ERROR "The Drawing Python binding target is required to build pyariadne-hybrid.")
     endif()
+    if(NOT TARGET pyariadne-expression_set)
+        message(FATAL_ERROR "The Expression Set Python binding target is required to build pyariadne-hybrid.")
+    endif()
 
     add_subdirectory(bindings)
 
