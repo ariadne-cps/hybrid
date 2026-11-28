@@ -10,6 +10,9 @@ if(Python3_FOUND)
     if(NOT TARGET pyariadne-labelled)
         message(FATAL_ERROR "The Labelled Python binding target is required to build pyariadne-hybrid.")
     endif()
+    if(NOT TARGET pyariadne-drawing)
+        message(FATAL_ERROR "The Drawing Python binding target is required to build pyariadne-hybrid.")
+    endif()
 
     add_subdirectory(bindings)
 
