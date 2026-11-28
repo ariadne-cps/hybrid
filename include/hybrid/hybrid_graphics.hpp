@@ -33,10 +33,10 @@
 #include <string>
 #include <vector>
 
+#include "drawing/labelled_figure.hpp"
+#include "drawing/labelled_graphics_interface.hpp"
 #include "hybrid/discrete_location.hpp"
 #include "hybrid/hybrid_graphics_interface.hpp"
-#include "labelled/figure.hpp"
-#include "labelled/graphics_interface.hpp"
 #include "logging/logging.hpp"
 #include "rendering/colour.hpp"
 #include "rendering/figure.hpp"
