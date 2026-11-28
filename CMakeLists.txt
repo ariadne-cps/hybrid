@@ -21,6 +21,12 @@ endif()
 
 
 require_same_dependency_commit(Build CHAINS
-    "build" "labelled|build")
+    "build" "labelled|build" "drawing|build" "expression-set|build")
+require_same_dependency_commit(Set CHAINS
+    "drawing|set" "expression-set|set")
+require_same_dependency_commit(Symbolic CHAINS
+    "labelled|symbolic" "expression-set|symbolic")
+require_same_dependency_commit(Function CHAINS
+    "labelled|function" "labelled|symbolic|function" "expression-set|symbolic|function")
 
 ariadne_setup_module(hybrid)

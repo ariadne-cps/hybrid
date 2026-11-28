@@ -34,6 +34,7 @@
 #include <optional>
 
 #include "algebra/declarations.hpp"
+#include "drawing/labelled_set.hpp"
 #include "function/declarations.hpp"
 #include "geometry/box.hpp"
 #include "geometry/declarations.hpp"
@@ -42,7 +43,6 @@
 #include "hybrid/hybrid_set.decl.hpp"
 #include "hybrid/hybrid_set_interface.hpp"
 #include "hybrid/hybrid_space.hpp"
-#include "labelled/set.hpp"
 #include "numeric/declarations.hpp"
 #include "set/curve.hpp"
 #include "set/function_set.hpp"
