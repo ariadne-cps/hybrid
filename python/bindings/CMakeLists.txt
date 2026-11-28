@@ -7,6 +7,7 @@ target_include_directories(pyariadne-hybrid-submodule-obj PRIVATE
     "${PYTHON_COMMON_SOURCE_DIR}/include"
     $<TARGET_PROPERTY:pyariadne-labelled,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:pyariadne-drawing,INTERFACE_INCLUDE_DIRECTORIES>
+    $<TARGET_PROPERTY:pyariadne-expression_set,INTERFACE_INCLUDE_DIRECTORIES>
 )
 target_link_libraries(pyariadne-hybrid-submodule-obj PRIVATE
     pyariadne-python-common
@@ -23,7 +24,12 @@ target_include_directories(pyariadne-hybrid INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<TARGET_PROPERTY:pyariadne-labelled,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:pyariadne-drawing,INTERFACE_INCLUDE_DIRECTORIES>
+    $<TARGET_PROPERTY:pyariadne-expression_set,INTERFACE_INCLUDE_DIRECTORIES>
 )
-target_link_libraries(pyariadne-hybrid INTERFACE pyariadne-labelled pyariadne-drawing)
+target_link_libraries(pyariadne-hybrid INTERFACE
+    pyariadne-labelled
+    pyariadne-drawing
+    pyariadne-expression_set
+)
 
 ariadne_add_python_module(NAME hybrid MODULE_IMPORT_NAME pyariadne_hybrid MODULE_SOURCE hybrid_module.cpp)
