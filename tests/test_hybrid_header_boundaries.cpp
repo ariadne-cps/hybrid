@@ -26,6 +26,19 @@
  *  @brief Prevent symbolic Hybrid interfaces from importing concrete backends.
  */
 
+// Standalone variable-box primitives must not pull concrete Expression Set into Hybrid.
+#include "hybrid/hybrid_variable_boxes.hpp"
+
+#ifdef ARIADNE_EXPRESSION_SET_HPP
+#error Generic Hybrid variable boxes must not import Expression Set
+#endif
+
+#include <type_traits>
+static_assert(std::is_constructible_v<Ariadne::HybridVariablesBox<Ariadne::RealInterval>,
+                                      const Ariadne::DiscreteLocation&,
+                                      const Ariadne::VariablesBox<Ariadne::RealInterval>&>);
+static_assert(std::is_default_constructible_v<Ariadne::HybridVariablesBoxes<Ariadne::RealInterval>>);
+
 // The polymorphic Hybrid set interface only needs geometry-level set APIs.
 #include "hybrid/hybrid_set_interface.hpp"
 
@@ -56,8 +69,6 @@
 #ifdef ARIADNE_PAVING_BINARY_TREE_PAVING_HPP
 #error Hybrid expression sets must not import binary_tree_paving.hpp
 #endif
-
-#include <type_traits>
 
 static_assert(std::is_abstract_v<Ariadne::HybridSetInterfaceBase>);
 static_assert(std::is_abstract_v<Ariadne::EffectiveHybridSetInterface>);
