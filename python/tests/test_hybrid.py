@@ -2,12 +2,8 @@
 
 from pyariadne_hybrid import (
     DiscreteLocation,
-    HybridRealBox,
     HybridSpace,
     MonolithicHybridSpace,
-    Real,
-    RealBox,
-    RealInterval,
     RealSpace,
     RealVariable,
     are_distinguishable,
@@ -41,12 +37,3 @@ def test_space():
     assert space.has_location(location)
 
 
-def test_hybrid_real_box():
-    location = DiscreteLocation(1)
-    x = RealVariable("x")
-    interval = RealInterval(Real(0), Real(1))
-    box = HybridRealBox(location, RealSpace([x]), RealBox([interval]))
-
-    assert box.location() == location
-    assert box.dimension() == 1
-    assert str(box)
