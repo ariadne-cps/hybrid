@@ -38,6 +38,10 @@ static_assert(std::is_constructible_v<Ariadne::HybridVariablesBox<Ariadne::RealI
                                       const Ariadne::DiscreteLocation&,
                                       const Ariadne::VariablesBox<Ariadne::RealInterval>&>);
 static_assert(std::is_default_constructible_v<Ariadne::HybridVariablesBoxes<Ariadne::RealInterval>>);
+static_assert(std::is_constructible_v<Ariadne::HybridVariablesBox<Ariadne::ExactIntervalType>,
+                                      const Ariadne::DiscreteLocation&,
+                                      const Ariadne::RealSpace&,
+                                      const Ariadne::ExactBoxType&>);
 
 // The polymorphic Hybrid set interface only needs geometry-level set APIs.
 #include "hybrid/hybrid_set_interface.hpp"

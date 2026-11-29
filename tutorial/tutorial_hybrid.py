@@ -3,7 +3,6 @@
 
 from pyariadne_hybrid import (
     DiscreteLocation,
-    HybridRealBox,
     HybridSpace,
     MonolithicHybridSpace,
     Real,
@@ -50,24 +49,24 @@ def tutorial_hybrid():
     show("dimension in stationary location", space.space(stationary).dimension())
     show("dimension in moving location", space.space(moving).dimension())
 
-    section("A hybrid box")
-    # Each continuous box belongs to one discrete location.
+    section("A continuous box associated with a location")
+    # The standalone Hybrid Python binding exposes the location and the
+    # continuous box separately; concrete HybridRealBox belongs to Evolution.
     real_box = RealBox([
         RealInterval(Real(0), Real(1)),
         RealInterval(Real(-1), Real(1)),
     ])
-    box = HybridRealBox(moving, position_velocity, real_box)
-    assert box.location() == moving
-    assert box.dimension() == 2
-    show("box location", box.location())
-    show("box", box)
-    show("box dimension", box.dimension())
+    assert space.space(moving) == position_velocity
+    assert real_box.dimension() == position_velocity.dimension()
+    show("box location", moving)
+    show("box", real_box)
+    show("box dimension", real_box.dimension())
 
     section("Which layer provides what?")
-    print("Hybrid: discrete locations, spaces and hybrid sets (grids and pavings live in Analysis).")
+    print("Hybrid: discrete locations, spaces and location-indexed variable domains.")
     print("System: dynamical systems and automata (not used here).")
-    print("Evolution: simulation and enclosure algorithms (not used here).")
-    print("Analysis: reachability and safety analysis (not used here).")
+    print("Evolution: concrete hybrid sets, rendering and evolution algorithms (not used here).")
+    print("Reasoning: reachability and safety analysis (not used here).")
 
 
 if __name__ == "__main__":
