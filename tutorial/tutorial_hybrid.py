@@ -56,8 +56,12 @@ def tutorial_hybrid():
         RealInterval(Real(0), Real(1)),
         RealInterval(Real(-1), Real(1)),
     ])
-    assert space.space(moving) == position_velocity
-    assert real_box.dimension() == position_velocity.dimension()
+    # RealSpace has no Python __eq__; check the actual variable ordering.
+    moving_space = space.space(moving)
+    assert moving_space.dimension() == position_velocity.dimension()
+    assert moving_space.index(x) == 0
+    assert moving_space.index(velocity) == 1
+    assert real_box.dimension() == moving_space.dimension()
     show("box location", moving)
     show("box", real_box)
     show("box dimension", real_box.dimension())
