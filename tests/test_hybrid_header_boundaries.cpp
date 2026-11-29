@@ -49,42 +49,21 @@ static_assert(std::is_default_constructible_v<Ariadne::HybridVariablesBoxes<Aria
 #error Hybrid set interface must not import concrete paving/grid.hpp
 #endif
 
-// Generic named hybrid sets must remain independent from concrete paving.
-#include "hybrid/hybrid_set.hpp"
 
-#ifdef ARIADNE_GRID_HPP
-#error Generic hybrid set header must not import concrete Grid
-#endif
-#ifdef ARIADNE_GRID_CELL_HPP
-#error Generic hybrid set header must not import concrete GridCell
-#endif
+#include "ariadne-hybrid.hpp"
 
-// Expression-defined Hybrid sets may use expression-set, but must not force
-// concrete gridding, paving or tree backends into symbolic-only consumers.
-#include "hybrid/hybrid_expression_set.hpp"
-
-#ifdef ARIADNE_GRID_HPP
-#error Hybrid expression sets must not import concrete paving/grid.hpp
+#ifdef ARIADNE_EXPRESSION_SET_HPP
+#error Hybrid umbrella must not include Expression Set
 #endif
-#ifdef ARIADNE_PAVING_BINARY_TREE_PAVING_HPP
-#error Hybrid expression sets must not import binary_tree_paving.hpp
+#ifdef ARIADNE_ARIADNE_LABELLED_HPP
+#error Hybrid umbrella must not include Labelled
+#endif
+#ifdef ARIADNE_ARIADNE_DRAWING_HPP
+#error Hybrid umbrella must not include Drawing
 #endif
 
 static_assert(std::is_abstract_v<Ariadne::HybridSetInterfaceBase>);
 static_assert(std::is_abstract_v<Ariadne::EffectiveHybridSetInterface>);
 static_assert(std::is_abstract_v<Ariadne::ValidatedHybridSetInterface>);
-static_assert(std::is_base_of_v<Ariadne::EffectiveHybridSetInterface, Ariadne::HybridBoxSet>);
-// Generic hybrid sets do not expose tree/ROBDD backends.
-
-#ifdef ARIADNE_PAVING_BINARY_TREE_PAVING_HPP
-#error Hybrid set header must not import the binary tree paving backend
-#endif
-#ifdef ARIADNE_PAVING_ROBDD_PAVING_HPP
-#error Hybrid set header must not import the ROBDD paving backend
-#endif
-
-// Import the concrete value types explicitly, without pulling the backends.
-#include "hybrid/hybrid_validated_constrained_image_set.hpp"
-static_assert(std::is_base_of_v<Ariadne::ValidatedHybridLocatedSetInterface, Ariadne::HybridValidatedConstrainedImageSet>);
 
 int main() { return 0; }

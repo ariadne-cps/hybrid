@@ -27,8 +27,6 @@
  */
 
 #include "hybrid/discrete_location.hpp"
-#include "hybrid/hybrid_graphics_interface.hpp"
-#include "hybrid/hybrid_set.hpp"
 #include "hybrid/hybrid_space.hpp"
 #include "pybind11.hpp"
 
@@ -69,15 +67,5 @@ void hybrid_submodule(pybind11::module &module) {
     space_class.def("__str__", &__cstr__<HybridSpace>);
     space_class.def("__repr__", &__cstr__<HybridSpace>);
 
-    pybind11::class_<HybridDrawableInterface> drawable_class(module, "HybridDrawableInterface");
 
-    pybind11::class_<HybridRealBox, pybind11::bases<HybridDrawableInterface>>
-        box_class(module, "HybridRealBox");
-    box_class.def(pybind11::init<const DiscreteLocation &, const RealSpace &, const RealBox &>());
-    box_class.def("location", &HybridRealBox::location);
-    box_class.def("space", &HybridRealBox::space);
-    box_class.def("dimension", &HybridRealBox::dimension);
-    box_class.def("euclidean_set", [](const HybridRealBox &b) { return b.euclidean_set(); });
-    box_class.def("__str__", &__cstr__<HybridRealBox>);
-    box_class.def("__repr__", &__cstr__<HybridRealBox>);
 }

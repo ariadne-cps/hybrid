@@ -29,7 +29,6 @@
 #include <string>
 
 #include "hybrid/value.hpp"
-#include "logging/test_runner.hpp"
 
 #include "ariadne-testing.hpp"
 
@@ -142,5 +141,5 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_explicit_family);
     ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_location_selection);
     ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_lazy_family);
-    return Ariadne::Testing::run_logging_suite(ariadne_test_suite, argc, argv);
+    return Ariadne::Testing::run_suite(ariadne_test_suite, argc, argv);
 }

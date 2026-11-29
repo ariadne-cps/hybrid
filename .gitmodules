@@ -1,16 +1,10 @@
 [submodule "bui"]
 	path = ss/bui
 	url = https://github.com/ariadne-cps/build
-[submodule "lab"]
-	path = ss/lab
-	url = https://github.com/ariadne-cps/labelled
-
 [submodule "tst"]
 	path = ss/tst
 	url = https://github.com/ariadne-cps/testing
-[submodule "dra"]
-	path = ss/dra
-	url = https://github.com/ariadne-cps/drawing
-[submodule "exp"]
-	path = ss/exp
-	url = https://github.com/ariadne-cps/expression-set
+
+[submodule "sym"]
+	path = ss/sym
+	url = https://github.com/ariadne-cps/symbolic

@@ -32,7 +32,6 @@
 #include <string>
 
 #include "hybrid/hybrid_space.hpp"
-#include "logging/test_runner.hpp"
 
 #include "ariadne-testing.hpp"
 
@@ -94,5 +93,5 @@ class TestHybridSpace : public Ariadne::Testing::ContextFixture {
 int main(int argc, char** argv) {
     ARIADNE_TESTING_SUITE("test_hybrid_space");
     ARIADNE_TESTING_ADD_TEST(TestHybridSpace, test_location_spaces);
-    return Ariadne::Testing::run_logging_suite(ariadne_test_suite, argc, argv);
+    return Ariadne::Testing::run_suite(ariadne_test_suite, argc, argv);
 }

@@ -30,18 +30,13 @@
 #define ARIADNE_ARIADNE_HYBRID_HPP
 
 #include "hybrid/discrete_location.hpp"
-#include "hybrid/hybrid_bounded_constraint_set.hpp"
-#include "hybrid/hybrid_constraint_set.hpp"
-#include "hybrid/hybrid_expression_set.hpp"
 #include "hybrid/hybrid_graphics_interface.hpp"
 #include "hybrid/hybrid_set.decl.hpp"
-#include "hybrid/hybrid_set.hpp"
 #include "hybrid/hybrid_set_interface.hpp"
 #include "hybrid/hybrid_space.hpp"
 #include "hybrid/hybrid_variable_boxes.hpp"
-#include "hybrid/hybrid_validated_constrained_image_set.hpp"
 #include "hybrid/value.hpp"
 
-#include "ariadne-labelled.hpp"
+#include "ariadne-symbolic.hpp"
 
 #endif // ARIADNE_ARIADNE_HYBRID_HPP
