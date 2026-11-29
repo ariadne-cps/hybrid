@@ -77,22 +77,23 @@ int main() {
     show("dimension in stationary location", space[stationary].dimension());
     show("dimension in moving location", space[moving].dimension());
 
-    section("A hybrid box");
+    section("A location-indexed variable box");
     // Geometry is indexed by location, independent of any dynamics.
-    HybridExactBox box(moving, position_velocity, ExactBoxType({
+    HybridVariablesBox<ExactIntervalType> box(moving, position_velocity, ExactBoxType({
                                                       { 0, 1},
                                                       {-1, 1}
     }));
     show("box location", box.location());
-    show("box", box);
-    show("box dimension", box.dimension());
+    show("box", box.continuous_set());
+    show("box dimension", box.euclidean_set(position_velocity).dimension());
     assert(box.location() == moving);
-    assert(box.dimension() == 2u);
+    assert(box.euclidean_set(position_velocity).dimension() == 2u);
+    assert(box.variables().contains(x));
 
     section("Which layer provides what?");
-    cout << "Hybrid: discrete locations, spaces and hybrid sets (grids and pavings live in Analysis).\n"
+    cout << "Hybrid: discrete locations, spaces and location-indexed variable domains.\n"
          << "System: dynamical systems and automata (not used here).\n"
-         << "Evolution: simulation and enclosure algorithms (not used here).\n"
-         << "Analysis: reachability and safety analysis (not used here).\n";
+         << "Evolution: concrete hybrid sets, rendering and evolution algorithms (not used here).\n"
+         << "Reasoning: reachability and safety analysis (not used here).\n";
     return 0;
 }

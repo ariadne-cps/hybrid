@@ -8,7 +8,7 @@
 [![Coverage Status](https://github.com/ariadne-cps/hybrid/actions/workflows/coverage.yml/badge.svg)](https://github.com/ariadne-cps/hybrid/actions/workflows/coverage.yml)
 [![codecov](https://codecov.io/gh/ariadne-cps/hybrid/branch/main/graph/badge.svg)](https://codecov.io/gh/ariadne-cps/hybrid)
 
-Ariadne Hybrid is the standalone C++20 hybrid-space representation layer used by Ariadne. It provides discrete locations, hybrid spaces, sets, constraints, grids, pavings, and graphical representations on top of Ariadne Labelled. Dynamical systems, hybrid automata, simulation, evolution, and reachability analysis belong to the separate System, Evolution, and Analysis layers.
+Ariadne Hybrid is the standalone C++20 hybrid-space representation layer used by Ariadne. It provides discrete locations, hybrid spaces, location-indexed variable domains, and abstract hybrid-set interfaces on top of Symbolic. Concrete hybrid sets, drawing adapters and evolution algorithms belong to Evolution; dynamical systems and automata belong to System, while reachability analysis belongs to Reasoning.
 Although independently maintained and usable, this repository is also part of the [Ariadne repository structure](https://github.com/ariadne-cps/ariadne/blob/main/doc/structure.md).
 
 ## Layout
@@ -21,11 +21,11 @@ The umbrella header is `include/ariadne-hybrid.hpp`.
 
 Hybrid depends directly on:
 
-- [ariadne-cps/labelled](https://github.com/ariadne-cps/labelled), included as a Git submodule.
-- [ariadne-cps/build](https://github.com/ariadne-cps/build), used for shared build configuration.
-- [ariadne-cps/testing](https://github.com/ariadne-cps/testing), pinned at `ss/tst`, for C++ test fixtures and diagnostics only; not a production dependency.
+- [ariadne-cps/symbolic](https://github.com/ariadne-cps/symbolic), the only direct functional dependency.
+- [ariadne-cps/build](https://github.com/ariadne-cps/build), for shared build configuration.
+- [ariadne-cps/testing](https://github.com/ariadne-cps/testing), pinned at `ss/tst`, for C++ tests only; not a production dependency.
 
-Labelled supplies the lower Ariadne layers and their external dependencies. C++ unit tests use independent `Ariadne::Testing::ContextFixture` cases; the standalone graphics-output demonstration remains intentionally excluded from CTest.
+Symbolic supplies the lower Ariadne layers transitively. C++ unit tests use independent `Ariadne::Testing::ContextFixture` cases.
 
 ## Build
 
@@ -41,7 +41,7 @@ The C++ and Python examples are available in [the Hybrid tutorial](tutorial/READ
 
 ## Python bindings
 
-When a compatible Python development environment is available, the standalone build produces the combined `pyariadne_hybrid` extension from the Labelled dependency and Hybrid bindings. The smoke test `python/tests/test_hybrid.py` checks discrete locations, hybrid spaces, grids, paving, and boxes.
+When a compatible Python development environment is available, the standalone build produces the combined `pyariadne_hybrid` extension from Symbolic and Hybrid bindings. The smoke test `python/tests/test_hybrid.py` checks discrete locations and hybrid spaces. Concrete hybrid boxes are bound in Evolution.
 
 ## Contribution guidelines
 

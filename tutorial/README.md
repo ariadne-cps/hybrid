@@ -4,11 +4,13 @@ These short, standalone programs show what the **Hybrid** representation
 layer provides, without constructing a dynamical system or running evolution
 or reachability algorithms.
 
-The two programs cover the same basic ideas: discrete locations, continuous
-state variables that differ by location, hybrid spaces, boxes, grids and
-pavings. The C++ example also builds an outer approximation of a bounded
-hybrid constraint set. The Python example uses the subset of this interface
-currently exposed by the standalone `pyariadne_hybrid` bindings.
+The programs cover discrete locations, continuous variables indexed by
+location, and hybrid spaces. The C++ example demonstrates a
+`HybridVariablesBox<ExactIntervalType>`, a symbolic location-indexed box
+that does not require Drawing or Expression Set. The Python example uses
+the subset exposed by standalone `pyariadne_hybrid`: it associates a
+continuous `RealBox` with a discrete location explicitly. Concrete
+`HybridRealBox` and its Python binding belong to Evolution, not Hybrid.
 
 ## Build the library
 
