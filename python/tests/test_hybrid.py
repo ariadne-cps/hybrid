@@ -26,7 +26,8 @@ def test_discrete_locations():
 def test_space():
     x = RealVariable("x")
     location = DiscreteLocation(1)
-    real_space = RealSpace([x])
+    y = RealVariable("y")
+    real_space = RealSpace([x, y])
 
     monolithic = MonolithicHybridSpace()
     monolithic.new_location(location, real_space)
@@ -35,5 +36,9 @@ def test_space():
 
     space = HybridSpace(monolithic)
     assert space.has_location(location)
+    resolved_space = space.space(location)
+    assert resolved_space.dimension() == 2
+    assert resolved_space.index(x) == 0
+    assert resolved_space.index(y) == 1
 
 
