@@ -53,7 +53,6 @@ static_assert(std::is_constructible_v<Ariadne::HybridVariablesBox<Ariadne::Exact
 #error Hybrid set interface must not import concrete paving/grid.hpp
 #endif
 
-
 #include "ariadne-hybrid.hpp"
 
 #ifdef ARIADNE_EXPRESSION_SET_HPP

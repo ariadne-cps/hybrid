@@ -66,6 +66,4 @@ void hybrid_submodule(pybind11::module &module) {
     space_class.def("space", [](const HybridSpace &s, const DiscreteLocation &q) { return s[q]; });
     space_class.def("__str__", &__cstr__<HybridSpace>);
     space_class.def("__repr__", &__cstr__<HybridSpace>);
-
-
 }
