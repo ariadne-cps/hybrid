@@ -80,8 +80,8 @@ int main() {
     section("A location-indexed variable box");
     // Geometry is indexed by location, independent of any dynamics.
     HybridVariablesBox<ExactIntervalType> box(moving, position_velocity, ExactBoxType({
-                                                      { 0, 1},
-                                                      {-1, 1}
+                                                                             { 0, 1},
+                                                                             {-1, 1}
     }));
     show("box location", box.location());
     show("box", box.continuous_set());
