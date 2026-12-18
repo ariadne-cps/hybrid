@@ -2,6 +2,7 @@ include(CTest)
 set(UNIT_TESTS
     test_value
     test_hybrid_header_boundaries
+    test_hybrid_set_interface
     test_discrete_location
     test_hybrid_space
     test_hybrid_variable_boxes
