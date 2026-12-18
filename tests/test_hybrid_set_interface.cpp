@@ -129,6 +129,16 @@ class TestHybridSetInterface : public Ariadne::Testing::ContextFixture {
         ARIADNE_TESTING_PROVE(clone->variables(loc) == variables);
     }
 
+    template<class Interface>
+    Void check_incompatible_effective_view(const Interface& view, const DiscreteLocation& loc, const RealSpace& space,
+                                           const Nat& destructions) {
+        const Nat before = destructions;
+        ARIADNE_TESTING_EXPECT_THROWS(std::bad_cast, std::unique_ptr<Interface>(view.clone()));
+        ARIADNE_TESTING_EXPECT_EQUAL(destructions, before + 1u);
+        ARIADNE_TESTING_EXPECT_THROWS(std::bad_cast, static_cast<Void>(view.euclidean_set(loc, space)));
+        ARIADNE_TESTING_EXPECT_EQUAL(destructions, before + 2u);
+    }
+
     Void test_effective_projection_and_clone() {
         const DiscreteLocation loc(1);
         const RealVariable x("x"), y("y");
@@ -183,7 +193,7 @@ class TestHybridSetInterface : public Ariadne::Testing::ContextFixture {
         check_clone<ValidatedHybridRegularSetInterface>(view, loc, variables);
     }
 
-    Void test_incompatible_results_release_ownership() {
+    Void test_incompatible_effective_results() {
         const DiscreteLocation loc(1);
         const RealSpace space({RealVariable("x")});
         const HybridVariablesBox<ExactIntervalType> box(loc, space, ExactBoxType({
@@ -191,11 +201,10 @@ class TestHybridSetInterface : public Ariadne::Testing::ContextFixture {
         }));
         Nat destructions = 0u;
         const IncompatibleView object(box, destructions);
-        const EffectiveHybridRegularSetInterface& view = object;
-        ARIADNE_TESTING_EXPECT_THROWS(std::bad_cast, std::unique_ptr<EffectiveHybridRegularSetInterface>(view.clone()));
-        ARIADNE_TESTING_EXPECT_EQUAL(destructions, 1u);
-        ARIADNE_TESTING_EXPECT_THROWS(std::bad_cast, static_cast<Void>(view.euclidean_set(loc, space)));
-        ARIADNE_TESTING_EXPECT_EQUAL(destructions, 2u);
+        check_incompatible_effective_view<EffectiveHybridOvertSetInterface>(object, loc, space, destructions);
+        check_incompatible_effective_view<EffectiveHybridOpenSetInterface>(object, loc, space, destructions);
+        check_incompatible_effective_view<EffectiveHybridClosedSetInterface>(object, loc, space, destructions);
+        check_incompatible_effective_view<EffectiveHybridRegularSetInterface>(object, loc, space, destructions);
     }
 };
 
@@ -203,6 +212,6 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_SUITE("test_hybrid_set_interface");
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_effective_projection_and_clone);
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_validated_clone);
-    ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_incompatible_results_release_ownership);
+    ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_incompatible_effective_results);
     return Ariadne::Testing::run_suite(ariadne_test_suite, argc, argv);
 }
