@@ -81,13 +81,14 @@ class RegularBoxView : public HybridRegularSetInterface<P> {
     }
 };
 
-class TrackedValidatedView final : public RegularBoxView<ValidatedTag> {
+template<class P>
+class TrackedRegularView final : public RegularBoxView<P> {
     Nat& _destructions;
 
   public:
-    TrackedValidatedView(const HybridVariablesBox<ExactIntervalType>& box, Nat& destructions)
-        : RegularBoxView(box), _destructions(destructions) {}
-    ~TrackedValidatedView() override { ++_destructions; }
+    TrackedRegularView(const HybridVariablesBox<ExactIntervalType>& box, Nat& destructions)
+        : RegularBoxView<P>(box), _destructions(destructions) {}
+    ~TrackedRegularView() override { ++_destructions; }
 };
 
 class TrackedEuclideanBase final : public EuclideanSetInterfaceBase {
@@ -101,15 +102,17 @@ class TrackedEuclideanBase final : public EuclideanSetInterfaceBase {
     OutputStream& _write(OutputStream& os) const override { return os << "untyped Euclidean view"; }
 };
 
-class IncompatibleView final : public RegularBoxView<EffectiveTag> {
+template<class P>
+class IncompatibleView final : public RegularBoxView<P> {
+    using OtherTag = std::conditional_t<std::is_same_v<P, EffectiveTag>, ValidatedTag, EffectiveTag>;
     Nat& _destructions;
 
   public:
     IncompatibleView(const HybridVariablesBox<ExactIntervalType>& box, Nat& destructions)
-        : RegularBoxView(box), _destructions(destructions) {}
+        : RegularBoxView<P>(box), _destructions(destructions) {}
 
   protected:
-    HybridSetInterfaceBase* _clone() const override { return new TrackedValidatedView(_box, _destructions); }
+    HybridSetInterfaceBase* _clone() const override { return new TrackedRegularView<OtherTag>(this->_box, _destructions); }
     EuclideanSetInterfaceBase* _euclidean_set(DiscreteLocation, RealSpace) const override {
         return new TrackedEuclideanBase(_destructions);
     }
@@ -130,13 +133,19 @@ class TestHybridSetInterface : public Ariadne::Testing::ContextFixture {
     }
 
     template<class Interface>
-    Void check_incompatible_effective_view(const Interface& view, const DiscreteLocation& loc, const RealSpace& space,
-                                           const Nat& destructions) {
+    Void check_incompatible_clone(const Interface& view, const Nat& destructions) {
         const Nat before = destructions;
         ARIADNE_TESTING_EXPECT_THROWS(std::bad_cast, std::unique_ptr<Interface>(view.clone()));
         ARIADNE_TESTING_EXPECT_EQUAL(destructions, before + 1u);
+    }
+
+    template<class Interface>
+    Void check_incompatible_effective_view(const Interface& view, const DiscreteLocation& loc, const RealSpace& space,
+                                           const Nat& destructions) {
+        check_incompatible_clone(view, destructions);
+        const Nat before = destructions;
         ARIADNE_TESTING_EXPECT_THROWS(std::bad_cast, static_cast<Void>(view.euclidean_set(loc, space)));
-        ARIADNE_TESTING_EXPECT_EQUAL(destructions, before + 2u);
+        ARIADNE_TESTING_EXPECT_EQUAL(destructions, before + 1u);
     }
 
     Void test_effective_projection_and_clone() {
@@ -200,11 +209,25 @@ class TestHybridSetInterface : public Ariadne::Testing::ContextFixture {
                                                                         {0, 1}
         }));
         Nat destructions = 0u;
-        const IncompatibleView object(box, destructions);
+        const IncompatibleView<EffectiveTag> object(box, destructions);
         check_incompatible_effective_view<EffectiveHybridOvertSetInterface>(object, loc, space, destructions);
         check_incompatible_effective_view<EffectiveHybridOpenSetInterface>(object, loc, space, destructions);
         check_incompatible_effective_view<EffectiveHybridClosedSetInterface>(object, loc, space, destructions);
         check_incompatible_effective_view<EffectiveHybridRegularSetInterface>(object, loc, space, destructions);
+    }
+
+    Void test_incompatible_validated_clones() {
+        const DiscreteLocation loc(1);
+        const RealSpace space({RealVariable("x")});
+        const HybridVariablesBox<ExactIntervalType> box(loc, space, ExactBoxType({
+                                                                        {0, 1}
+        }));
+        Nat destructions = 0u;
+        const IncompatibleView<ValidatedTag> object(box, destructions);
+        check_incompatible_clone<ValidatedHybridOvertSetInterface>(object, destructions);
+        check_incompatible_clone<ValidatedHybridOpenSetInterface>(object, destructions);
+        check_incompatible_clone<ValidatedHybridClosedSetInterface>(object, destructions);
+        check_incompatible_clone<ValidatedHybridRegularSetInterface>(object, destructions);
     }
 };
 
@@ -213,5 +236,6 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_effective_projection_and_clone);
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_validated_clone);
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_incompatible_effective_results);
+    ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_incompatible_validated_clones);
     return Ariadne::Testing::run_suite(ariadne_test_suite, argc, argv);
 }
