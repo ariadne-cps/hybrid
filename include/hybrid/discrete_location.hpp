@@ -46,7 +46,7 @@ class StateSpecificationError : public std::runtime_error {
     StateSpecificationError(const StringType& what) : std::runtime_error(what) {}
 };
 
-//! \brief Two discrete locations define different variables, but variables defined in both locations differ.
+//! \brief Two discrete locations define different variables but agree on all shared variables.
 class IndistinguishableLocationsError : public StateSpecificationError {
   public:
     /** @brief Construct or destroy an instance. */

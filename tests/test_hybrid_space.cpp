@@ -54,7 +54,7 @@ class TestHybridSpace : public Ariadne::Testing::ContextFixture {
         ARIADNE_TESTING_PROVE(!m.has_location(missing));
         ARIADNE_TESTING_EXPECT_EQUAL(m[first].dimension(), 1u);
         ARIADNE_TESTING_EXPECT_EQUAL(m[second].dimension(), 2u);
-        ARIADNE_TESTING_EXPECT_EXCEPTION(static_cast<void>(m[missing]));
+        ARIADNE_TESTING_EXPECT_THROWS(LocationException, static_cast<Void>(m[missing]));
         ARIADNE_TESTING_EXPECT_EQUAL(m.locations().size(), 2u);
         ARIADNE_TESTING_PROVE(m.begin() != m.end());
 
@@ -80,6 +80,7 @@ class TestHybridSpace : public Ariadne::Testing::ContextFixture {
         HybridSpace polymorphic(m);
         ARIADNE_TESTING_PROVE(polymorphic.has_location(second));
         ARIADNE_TESTING_EXPECT_EQUAL(polymorphic[second].dimension(), 2u);
+        ARIADNE_TESTING_EXPECT_THROWS(LocationException, static_cast<Void>(polymorphic[missing]));
         HybridSpace cloned(new MonolithicHybridSpace(m));
         ARIADNE_TESTING_PROVE(cloned.has_location(first));
         ARIADNE_TESTING_PROVE(definitely(polymorphic == cloned));

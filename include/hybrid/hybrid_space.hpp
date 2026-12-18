@@ -119,11 +119,9 @@ class MonolithicHybridSpace
     }
 
     RealSpace operator[](const DiscreteLocation& q) const {
-        /** @brief Perform the hybrid-system operation. */
-        ConstIterator iter = this->_locations.find(q);
-        if (iter == this->_locations.end()) {
+        const auto iter = this->_locations.find(q);
+        if (iter == this->_locations.end())
             ARIADNE_THROW(LocationException, "HybridSpace[DiscreteLocation q]", "Space has no location " << q);
-        }
         return iter->second;
     }
 

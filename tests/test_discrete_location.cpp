@@ -91,6 +91,7 @@ class TestDiscreteLocation : public Ariadne::Testing::ContextFixture {
         DiscreteLocation a0(a, String("0"));
         DiscreteLocation a1(a, String("1"));
         DiscreteLocation b0(b, String("0"));
+        DiscreteLocation b1(b, String("1"));
         DiscreteLocation a0b0({a | String("0"), b | String("0")});
         DiscreteLocation a0b1({a | String("0"), b | String("1")});
         DiscreteLocation a1b0({a | String("1"), b | String("0")});
@@ -109,13 +110,15 @@ class TestDiscreteLocation : public Ariadne::Testing::ContextFixture {
 
         // A common variable with different values is ordinary inequality.
         ARIADNE_TESTING_PROVE(!(a0b0 == a0b1));
+        ARIADNE_TESTING_PROVE(!(a0b0 == b1));
+        ARIADNE_TESTING_PROVE(!(b1 == a0b0));
 
         // Distinct or partially specified valuations with no value conflict
         // cannot be compared for equality: the API explicitly throws.
-        ARIADNE_TESTING_EXPECT_EXCEPTION(static_cast<void>(a0 == b0));
-        ARIADNE_TESTING_EXPECT_EXCEPTION(static_cast<void>(b0 == a0));
-        ARIADNE_TESTING_EXPECT_EXCEPTION(static_cast<void>(a0 == a0b0));
-        ARIADNE_TESTING_EXPECT_EXCEPTION(static_cast<void>(a0b0 == a0));
+        ARIADNE_TESTING_EXPECT_THROWS(IndistinguishableLocationsError, static_cast<Void>(a0 == b0));
+        ARIADNE_TESTING_EXPECT_THROWS(IndistinguishableLocationsError, static_cast<Void>(b0 == a0));
+        ARIADNE_TESTING_EXPECT_THROWS(IndistinguishableLocationsError, static_cast<Void>(a0 == a0b0));
+        ARIADNE_TESTING_EXPECT_THROWS(IndistinguishableLocationsError, static_cast<Void>(a0b0 == a0));
     }
 
     Void test_distinguishability_and_restriction() {

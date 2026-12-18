@@ -59,13 +59,9 @@ Bool operator==(const DiscreteLocation& q1, const DiscreteLocation& q2) {
             ++q2iter;
         }
     }
-    if (q1iter != q1sm.end() || q2iter != q2sm.end()) {
-        identical = false;
-    }
-    if (!identical) {
+    if (!identical || q1iter != q1sm.end() || q2iter != q2sm.end())
         ARIADNE_THROW(IndistinguishableLocationsError, "operator==(DiscreteLocation,DiscreteLocation)",
                       "Locations " << q1 << " and " << q2 << " are not identical, but no values differ.");
-    }
     return true;
 }
 
