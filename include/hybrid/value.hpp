@@ -104,8 +104,7 @@ class Hybrid {
         ARIADNE_PRECONDITION(has_location(location));
         auto found = _values.find(location);
         if (found == _values.end()) {
-            ARIADNE_PRECONDITION(_space.has_value());
-            T value = _factory(location, (*_space)[location]);
+            T value = _factory(location, space()[location]);
             _values.insert(location, std::move(value));
             found = _values.find(location);
         }
