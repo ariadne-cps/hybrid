@@ -23,6 +23,6 @@ target_include_directories(pyariadne-hybrid INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<TARGET_PROPERTY:pyariadne-symbolic,INTERFACE_INCLUDE_DIRECTORIES>
 )
-target_link_libraries(pyariadne-hybrid INTERFACE pyariadne-symbolic)
+target_link_libraries(pyariadne-hybrid INTERFACE pyariadne-symbolic pyariadne-labelled)
 
 ariadne_add_python_module(NAME hybrid MODULE_IMPORT_NAME pyariadne_hybrid MODULE_SOURCE hybrid_module.cpp)

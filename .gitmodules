@@ -8,3 +8,7 @@
 [submodule "sym"]
 	path = ss/sym
 	url = https://github.com/ariadne-cps/symbolic
+
+[submodule "labelled"]
+	path = ss/lab
+	url = https://github.com/ariadne-cps/labelled

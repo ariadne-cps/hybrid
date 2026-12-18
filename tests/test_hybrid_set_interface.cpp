@@ -33,6 +33,7 @@
 #include <typeinfo>
 #include <utility>
 
+#include "hybrid/hybrid_box_set.hpp"
 #include "hybrid/hybrid_set_interface.hpp"
 #include "hybrid/hybrid_variable_boxes.hpp"
 
@@ -43,7 +44,6 @@ using namespace Ariadne;
 namespace {
 
 // Model a single location and use Geometry for the continuous projection.
-// The hybrid predicate arguments are defined by the downstream backend.
 template<class P>
 class RegularBoxView : public HybridRegularSetInterface<P> {
     using CoverBox = std::conditional_t<std::is_same_v<P, EffectiveTag>, HybridExactBox, ExactBoxType>;
@@ -78,6 +78,54 @@ class RegularBoxView : public HybridRegularSetInterface<P> {
             throw std::invalid_argument("Location is outside the fixture");
         }
         return new ExactBoxSetType(_box.euclidean_set(space));
+    }
+};
+
+class ValidatedUnitBox final : public ValidatedHybridSetInterface {
+    DiscreteLocation _location;
+    RealSpace _space;
+    ExactBoxType _box;
+
+  public:
+    ValidatedUnitBox(DiscreteLocation loc, RealSpace space)
+        : _location(loc), _space(space), _box({
+                                             {0, 1}
+    }) {}
+    Set<RealVariable> variables(DiscreteLocation loc) const override {
+        ARIADNE_PRECONDITION(loc == _location);
+        return _space.variables();
+    }
+    Set<DiscreteLocation> locations() const override { return {_location}; }
+    ValidatedLowerKleenean overlaps(const HybridExactBox& box) const override {
+        if (box.location() != _location)
+            return false;
+        return decide(_box.overlaps(box.euclidean_set(_space)));
+    }
+    ValidatedLowerKleenean separated(const HybridExactBox& box) const override {
+        if (box.location() != _location)
+            return true;
+        return decide(_box.separated(box.euclidean_set(_space)));
+    }
+    ValidatedLowerKleenean covers(const ExactBoxType& box) const override {
+        return decide(_box.covers(box));
+    }
+    ValidatedLowerKleenean inside(const HybridExactBoxes& boxes) const override {
+        if (!boxes.has_location(_location))
+            return false;
+        return decide(_box.inside(boxes.euclidean_set(_location, _space)));
+    }
+    HybridUpperBoxes bounding_box() const override {
+        HybridUpperBoxes result;
+        result.insert(_location, _space, UpperBoxType(_box, dp));
+        return result;
+    }
+    OutputStream& _write(OutputStream& os) const override { return os << _box; }
+
+  protected:
+    HybridSetInterfaceBase* _clone() const override { return new ValidatedUnitBox(*this); }
+    EuclideanSetInterfaceBase* _euclidean_set(DiscreteLocation loc, RealSpace space) const override {
+        ARIADNE_PRECONDITION(loc == _location);
+        return new ExactBoxSetType(LabelledSet(_space, _box).euclidean_set(space));
     }
 };
 
@@ -202,6 +250,52 @@ class TestHybridSetInterface : public Ariadne::Testing::ContextFixture {
         check_clone<ValidatedHybridRegularSetInterface>(view, loc, variables);
     }
 
+    template<class Interface>
+    Void check_effective_projection(const Interface& view, const DiscreteLocation& loc, const RealSpace& space) {
+        const auto bounds = view.euclidean_set(loc, space).bounding_box();
+        ARIADNE_TESTING_EXPECT_EQUAL(bounds[0].lower_bound().get_d(), 2.0);
+        ARIADNE_TESTING_EXPECT_EQUAL(bounds[1].lower_bound().get_d(), 0.0);
+    }
+
+    Void test_bounded_effective_views() {
+        const DiscreteLocation loc(1), other(2);
+        const RealVariable x("x"), y("y");
+        const RealSpace space({x, y}), reverse({y, x});
+        const HybridBoxSet box(loc, RealVariablesBox(space, RealBox({
+                                                                {0, 1},
+                                                                {2, 3}
+        })));
+        const Set<RealVariable> variables{x, y};
+        check_clone<EffectiveHybridBoundedSetInterface>(box, loc, variables);
+        check_clone<EffectiveHybridCompactSetInterface>(box, loc, variables);
+        check_clone<EffectiveHybridLocatedSetInterface>(box, loc, variables);
+        check_clone<EffectiveHybridRegularLocatedSetInterface>(box, loc, variables);
+        check_effective_projection<EffectiveHybridBoundedSetInterface>(box, loc, reverse);
+        check_effective_projection<EffectiveHybridCompactSetInterface>(box, loc, reverse);
+        check_effective_projection<EffectiveHybridLocatedSetInterface>(box, loc, reverse);
+        check_effective_projection<EffectiveHybridRegularLocatedSetInterface>(box, loc, reverse);
+        const EffectiveHybridBoundedSetInterface& bounded = box;
+        auto bounds = bounded.bounding_box();
+        ARIADNE_TESTING_PROVE(bounds.has_location(loc));
+        ARIADNE_TESTING_PROVE(!bounds.has_location(other));
+        ARIADNE_TESTING_EXPECT_EQUAL(bounds.euclidean_set(loc, reverse)[0].lower_bound().get_d(), 2.0);
+    }
+
+    Void test_bounded_validated_views() {
+        const DiscreteLocation loc(1), other(2);
+        const RealVariable x("x");
+        const RealSpace space({x});
+        const ValidatedUnitBox box(loc, space);
+        const Set<RealVariable> variables{x};
+        check_clone<ValidatedHybridBoundedSetInterface>(box, loc, variables);
+        check_clone<ValidatedHybridCompactSetInterface>(box, loc, variables);
+        check_clone<ValidatedHybridLocatedSetInterface>(box, loc, variables);
+        check_clone<ValidatedHybridRegularLocatedSetInterface>(box, loc, variables);
+        const ValidatedHybridBoundedSetInterface& bounded = box;
+        ARIADNE_TESTING_PROVE(bounded.bounding_box().has_location(loc));
+        ARIADNE_TESTING_PROVE(!bounded.bounding_box().has_location(other));
+    }
+
     Void test_incompatible_effective_results() {
         const DiscreteLocation loc(1);
         const RealSpace space({RealVariable("x")});
@@ -235,6 +329,8 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_SUITE("test_hybrid_set_interface");
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_effective_projection_and_clone);
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_validated_clone);
+    ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_bounded_effective_views);
+    ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_bounded_validated_views);
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_incompatible_effective_results);
     ARIADNE_TESTING_ADD_TEST(TestHybridSetInterface, test_incompatible_validated_clones);
     return Ariadne::Testing::run_suite(ariadne_test_suite, argc, argv);

@@ -30,6 +30,7 @@
 #define ARIADNE_ARIADNE_HYBRID_HPP
 
 #include "hybrid/discrete_location.hpp"
+#include "hybrid/hybrid_box_set.hpp"
 #include "hybrid/hybrid_set.decl.hpp"
 #include "hybrid/hybrid_set_interface.hpp"
 #include "hybrid/hybrid_space.hpp"

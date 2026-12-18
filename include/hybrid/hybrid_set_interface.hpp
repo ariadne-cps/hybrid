@@ -39,7 +39,7 @@
 #include "geometry/set.hpp"
 #include "geometry/set_interface.hpp"
 #include "hybrid/discrete_location.hpp"
-#include "hybrid/hybrid_set.decl.hpp"
+#include "hybrid/hybrid_set.hpp"
 #include "symbolic/space.hpp"
 
 namespace Ariadne {
