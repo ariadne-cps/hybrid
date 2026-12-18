@@ -4,6 +4,7 @@ set(UNIT_TESTS
     test_hybrid_header_boundaries
     test_discrete_location
     test_hybrid_space
+    test_hybrid_variable_boxes
 )
 foreach(TEST IN LISTS UNIT_TESTS)
     add_executable(${TEST} ${TEST}.cpp)
