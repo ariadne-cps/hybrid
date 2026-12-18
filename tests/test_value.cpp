@@ -26,6 +26,7 @@
  *  @brief Verify generic located values and hybrid lazy families.
  */
 
+#include <sstream>
 #include <string>
 
 #include "hybrid/value.hpp"
@@ -41,8 +42,11 @@ class TestHybridValue : public Ariadne::Testing::ContextFixture {
     Void test_located() {
         const DiscreteLocation q(1);
         Located<std::string> item(q, "content");
-        ARIADNE_TESTING_PROVE(item.location() == q);
-        ARIADNE_TESTING_EXPECT_EQUAL(item.value(), std::string("content"));
+        const auto& read_only = item;
+        ARIADNE_TESTING_PROVE(read_only.location() == q);
+        ARIADNE_TESTING_EXPECT_EQUAL(read_only.value(), std::string("content"));
+        item.value() = "updated";
+        ARIADNE_TESTING_EXPECT_EQUAL(read_only.value(), std::string("updated"));
     }
 
     Void test_explicit_family() {
@@ -52,8 +56,47 @@ class TestHybridValue : public Ariadne::Testing::ContextFixture {
         items.insert(q1, 17);
         ARIADNE_TESTING_PROVE(items.has_location(q1));
         ARIADNE_TESTING_PROVE(not items.has_location(q2));
+        ARIADNE_TESTING_EXPECT_THROWS(std::runtime_error, items.insert(q1, 23));
+        ARIADNE_TESTING_EXPECT_THROWS(std::runtime_error, static_cast<Void>(items[q2]));
+        ARIADNE_TESTING_EXPECT_THROWS(std::runtime_error, static_cast<Void>(items.space()));
         ARIADNE_TESTING_EXPECT_EQUAL(items[q1], 17);
         ARIADNE_TESTING_EXPECT_EQUAL(items.size(), 1u);
+    }
+
+    Void test_lazy_insertion() {
+        const DiscreteLocation inserted(1), pending(2), unknown(3);
+        MonolithicHybridSpace spaces;
+        const RealSpace space({RealVariable("x")});
+        spaces.new_location(inserted, space);
+        spaces.new_location(pending, space);
+        const HybridSpace declared_space(spaces);
+        ARIADNE_TESTING_EXPECT_THROWS(std::runtime_error, Hybrid<int>(declared_space, {}));
+
+        Nat factory_calls = 0u;
+        Hybrid<int> family(declared_space, [&](const DiscreteLocation&, const RealSpace&) {
+            ++factory_calls;
+            return 0;
+        });
+        family.insert(inserted, 17);
+        ARIADNE_TESTING_EXPECT_THROWS(std::runtime_error, family.insert(unknown, 42));
+        ARIADNE_TESTING_REQUIRE(family.find(inserted) != family.end());
+        family.find(inserted)->second = 23;
+        ARIADNE_TESTING_PROVE(family.begin() == family.find(inserted));
+        const auto& read_only = family;
+        ARIADNE_TESTING_PROVE(read_only.find(pending) == read_only.end());
+        ARIADNE_TESTING_REQUIRE(read_only.begin() != read_only.end());
+        ARIADNE_TESTING_PROVE(are_same(read_only.begin()->first, inserted));
+        ARIADNE_TESTING_EXPECT_EQUAL(read_only.begin()->second, 23);
+        const auto locations = read_only.materialized_locations();
+        ARIADNE_TESTING_EXPECT_EQUAL(locations.size(), 1u);
+        ARIADNE_TESTING_PROVE(locations.contains(inserted));
+        std::ostringstream actual, expected;
+        actual << read_only;
+        expected << Map<DiscreteLocation, int>{
+            {inserted, 23}
+        };
+        ARIADNE_TESTING_EXPECT_EQUAL(actual.str(), expected.str());
+        ARIADNE_TESTING_EXPECT_EQUAL(factory_calls, 0u);
     }
 
     Void test_location_selection() {
@@ -81,23 +124,18 @@ class TestHybridValue : public Ariadne::Testing::ContextFixture {
         family[q1] = 23;
         ARIADNE_TESTING_EXPECT_EQUAL(materializations, 1u);
         const Hybrid<int>& read_only = family;
-        with_location(read_only, q1,
-                      [&](const RealSpace& selected, const int& value) {
-                          ARIADNE_TESTING_PROVE(selected == space);
-                          ARIADNE_TESTING_EXPECT_EQUAL(value, 23);
-                          ++callbacks;
-                      });
-        with_location(read_only, q1, space,
-                      [&](const RealSpace& selected, const int& value) {
-                          ARIADNE_TESTING_PROVE(selected == space);
-                          ARIADNE_TESTING_EXPECT_EQUAL(value, 23);
-                          ++callbacks;
-                      });
+        const auto check_value = [&](const RealSpace& selected, const int& value) {
+            ARIADNE_TESTING_PROVE(selected == space);
+            ARIADNE_TESTING_EXPECT_EQUAL(value, 23);
+            ++callbacks;
+        };
+        with_location(read_only, q1, check_value);
+        with_location(read_only, q1, space, check_value);
+        ARIADNE_TESTING_EXPECT_THROWS(std::runtime_error, with_location(read_only, q2, check_value));
+        ARIADNE_TESTING_EXPECT_THROWS(std::runtime_error, with_location(read_only, q2, space, check_value));
         ARIADNE_TESTING_EXPECT_EQUAL(callbacks, 3u);
         ARIADNE_TESTING_PROVE(not read_only.has_value(q2));
         ARIADNE_TESTING_EXPECT_EQUAL(materializations, 1u);
-        ARIADNE_TESTING_EXPECT_EXCEPTION(
-            with_location(read_only, q2, [&](const RealSpace&, const int&) {}));
     }
 
     Void test_lazy_family() {
@@ -139,6 +177,7 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_SUITE("test_value");
     ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_located);
     ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_explicit_family);
+    ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_lazy_insertion);
     ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_location_selection);
     ARIADNE_TESTING_ADD_TEST(TestHybridValue, test_lazy_family);
     return Ariadne::Testing::run_suite(ariadne_test_suite, argc, argv);
